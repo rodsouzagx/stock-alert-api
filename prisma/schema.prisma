@@ -5,3 +5,43 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Direction {
+  ABOVE
+  BELOW
+}
+
+enum Status {
+  ACTIVE
+  TRIGGERED
+}
+
+model User{
+  id String @id @default(uuid())
+  name String
+  email String
+  password String
+  alerts Alert[]
+  createdAt DateTime @default(now())
+}
+
+model Alert{
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references:[id])
+  ticker String
+  targetPrice Float
+  direction Direction
+  status Status
+  logs AlertLog[]
+  createdAt DateTime @default(now())
+}
+
+model AlertLog{
+  id String @id @default(uuid())
+  alertId String
+  alert Alert @relation(fields:[alertId], references:[id])
+  message String
+  price Float
+  createdAt DateTime @default(now())
+}
